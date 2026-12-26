@@ -9,12 +9,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.14.3 }
       - run: |
-          rustup target add aarch64-linux-android x86_64-linux-android
+          unzip -q quire.zip && cd quire
+          sed -i 's/"arm64-v8a", "x86_64"/"arm64-v8a", "x86_64", "armeabi-v7a"/' app/build.gradle.kts
+          rustup target add aarch64-linux-android x86_64-linux-android armv7-linux-androideabi
           cargo install cargo-ndk --locked
-          (cd core && cargo ndk -t arm64-v8a -t x86_64 -o ../app/src/androidMain/jniLibs build --release)
+          (cd core && cargo ndk -t arm64-v8a -t x86_64 -t armeabi-v7a -o ../app/src/androidMain/jniLibs build --release)
           sh scripts/icons.sh
           gradle :app:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: quire-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: quire/app/build/outputs/apk/release/*.apk
