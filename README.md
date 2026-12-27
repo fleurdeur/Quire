@@ -1,6 +1,6 @@
 <div align="center">
 <!-- Replace the src below with your own icon when you have one -->
-<img src="https://github.com/your-org/quire/blob/main/assets/icon.png" width="140" height="140" alt="Quire icon" style="border-radius: 22%">
+<img src="https://raw.githubusercontent.com/fleurdeur/Quire/refs/heads/main/quire-icon.png" width="140" height="140" alt="Quire icon" style="border-radius: 22%">
 
 # Quire
 
