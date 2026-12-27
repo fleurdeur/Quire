@@ -1,0 +1,23 @@
+on: workflow_dispatch
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: |
+          if [ -f quire.zip ]; then unzip -q quire.zip && cd quire; fi
+          rustup target add aarch64-apple-ios
+          (cd core && cargo build --release --target aarch64-apple-ios)
+          sh scripts/icons.sh
+          gradle wrapper
+          brew install xcodegen
+          cd iosApp && xcodegen
+          xcodebuild -project Quire.xcodeproj -scheme Quire -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/Quire.app Payload/
+          zip -qr "$GITHUB_WORKSPACE/quire-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: quire-ios, path: quire-unsigned.ipa }
