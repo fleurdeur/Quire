@@ -1,0 +1,81 @@
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: release-${{ github.sha }}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: Wait for the APK build of this commit
+        run: |
+          for i in $(seq 1 110); do
+            run=$(gh api "repos/$REPO/actions/artifacts?name=quire-apk&per_page=50" \
+              --jq "[.artifacts[] | select(.workflow_run.head_sha == \"$GITHUB_SHA\" and .expired == false)][0].workflow_run.id // empty")
+            if [ -n "$run" ]; then
+              result=$(gh api "repos/$REPO/actions/runs/$run" --jq '.conclusion // "running"')
+              if [ "$result" = success ]; then
+                echo "RUN=$run" >> "$GITHUB_ENV"
+                echo "NUMBER=$(gh api "repos/$REPO/actions/runs/$run" --jq .run_number)" >> "$GITHUB_ENV"
+                exit 0
+              fi
+              [ "$result" != running ] && { echo "::error::The APK build ended with: $result"; exit 1; }
+            else
+              # Stop early if every other run for this commit has finished without an APK.
+              left=$(gh api "repos/$REPO/actions/runs?head_sha=$GITHUB_SHA" \
+                --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .status != \"completed\")] | length")
+              [ "$i" -gt 6 ] && [ "$left" = 0 ] && { echo "::error::No APK was built for this commit"; exit 1; }
+            fi
+            sleep 30
+          done
+          echo "::error::Timed out waiting for the APK build"; exit 1
+
+      - name: Publish the release
+        run: |
+          tag="v1.0.$NUMBER"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag is already published"; exit 0; fi
+
+          gh run download "$RUN" -n quire-apk -D apk
+          mkdir out
+          find apk -name '*.apk' | while read -r file; do
+            kind=$(basename "$file" .apk | sed -e 's/^app-//' -e 's/-release$//')
+            cp "$file" "out/quire-1.0.$NUMBER-$kind.apk"
+          done
+
+          last=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty')
+          {
+            echo "## What's new"
+            unzip -p quire.zip quire/CHANGELOG.md 2>/dev/null || true
+            echo
+            echo "## Commits"
+            if [ -n "$last" ] && git rev-parse -q --verify "$last^{commit}" >/dev/null; then
+              git log --no-merges --pretty='- %s (%h)' "$last..$GITHUB_SHA"
+            else
+              git log --no-merges --pretty='- %s (%h)' -10
+            fi
+            echo
+            echo "## Which file to install"
+            echo "- **universal**: works on any phone"
+            echo "- **arm64-v8a**: most recent phones"
+            echo "- **armeabi-v7a**: 32-bit and many Go phones"
+            echo "- **x86_64**: emulators and some Chromebooks"
+            echo
+            echo "## SHA-256"
+            echo '```'
+            (cd out && sha256sum *.apk)
+            echo '```'
+          } > notes.md
+
+          gh release create "$tag" out/*.apk --target "$GITHUB_SHA" --title "Quire 1.0.$NUMBER" --notes-file notes.md --latest
