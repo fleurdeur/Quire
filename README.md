@@ -9,7 +9,7 @@
 </a>
 
 **A native, privacy-first reader for Medium and Substack.**  
-*Kotlin, Compose Multiplatform, and Rust. No WebView.*
+*Kotlin, Compose Multiplatform, and Rust.*
 
 <br />
 
@@ -37,28 +37,25 @@
 
 ## ✨ What it does
 
-- **Follow** writers, tags, publications, and Substack addresses—or pick interests, languages, and regions.
-- **Read** inside the app, with bold, italics, links, lists, quotes, code, and pictures.
-- **Peek** by holding a story. **Save**, share, search, sort, and filter.
-- **Open links**: share a story link to Quire. On Android, you can also allow it under *App info → Open by default*.
-- **Offline**: stories you have are kept on the device. Saved ones stay even if you unfollow.
-- **Customize**: theme, color, list style, pictures, text size, line spacing, justify, serif.
-- **Alerts** for new stories, if you turn them on.
+- **Read** Medium and Substack with full formatting, save for offline, highlight, add notes and export to Word.
+- **Discover** with search suggestions, a learning “For you” feed, regions and interests.
+- **Books**: import EPUB or download free Project Gutenberg books.
+- **Music**: Audius, live radio, previews of popular songs and your own files, with lock-screen controls.
+- **Photos**: Pinterest search, favorites, downloads and wallpaper.
+- **Extras**: spider summaries, reading stats, Wrapped, backup and safe mode.
+- **Customize**: themes (including glass and Rebel), feed designs, tabs and motion.
+
+Importing files, downloads and background music are Android only.
 
 ---
 
 ## ⚠️ Limits
 
-> [!WARNING]
-> **Member-only and paid posts** show only what the site gives a signed-out reader. Quire does **not** bypass paywalls or bot checks.
-
-> [!IMPORTANT]
-> **Some sites block apps.** **Open site** shows the page in your browser’s in-app tab, where you can pass a check or sign in yourself. Quire cannot read that tab, and pages viewed there are **not** saved offline.
-
-- Feeds list **recent posts only**. There is no search across all of Medium or Substack.
-- Background refresh is about **hourly on Android**. iOS chooses its own timing.
-- **Spanish and Hindi** cover only some labels.
-- Updating from a build signed with a **different key** means uninstalling first, which **erases your data**.
+- Paid and member-only posts show only what your account can read.
+- Photos and some Substack features rely on unofficial access and may stop working.
+- Popular songs are 30-second previews.
+- Comments use GitHub Issues and show your GitHub name.
+- An app signed with a different key must be uninstalled first, which erases its data.
 
 ---
 
@@ -76,7 +73,8 @@ If a writer or a Friend of Medium sends you a **Friend Link**, share it to Quire
 
 ## 🔒 Privacy
 
-- **No account, ads, analytics, or Quire server.**
+- **No ads, analytics, or Quire server.** Signing in is optional.
+- Searches are sent to the services used (Medium, Substack, Pinterest, Bing, Apple, Audius, Radio Browser, Gutendex). The app checks GitHub for updates.
 - The app connects to the sites you follow or open, and to the hosts of their pictures. Those can see your **IP address**. Turn **Pictures** off to stop picture loading in the list.
 - Feeds and pages are fetched over **HTTPS only**.
 - Follows, saved stories, and reading places stay **on the device**. Android cloud backup is **off**.
